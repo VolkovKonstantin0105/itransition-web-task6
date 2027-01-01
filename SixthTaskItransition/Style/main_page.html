@@ -46,8 +46,8 @@
                         
                     </ul>
                     <form name="action" class="d-flex">
-                        <input  class="form-control me-2" type="search" placeholder="Сид" aria-label="Search" name="input_seed">
-                        <button class="btn btn-outline-success" type="submit" name="action" value="btn_input_seed">
+                        <input  class="form-control me-2" type="search" placeholder="Сид" aria-label="Search" name="input_seed" id="input_url_seed">
+                        <button class="btn btn-outline-success" type="submit" name="action" value="btn_input_seed" id="btn_input_url_seed">
                             <i class="fa-solid fa-pen-nib"></i>
                             Ввести сид
                         </button>
@@ -78,5 +78,17 @@
 
         </form>
     </div>
+
+    <script>
+        document.getElementById('btn_input_url_seed').addEventListener('click', function () {
+            const inputEl = documnet.getValueById('input_url_seed');
+            const value = inputEl.value;
+
+            const seed = Number(value);
+            const newUrl = `${window.location.pathname}?seed=${seed}`;
+
+            window.location.href = newUrl;
+        });
+    </script>
 </body>
 </html>
