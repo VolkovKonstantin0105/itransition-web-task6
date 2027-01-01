@@ -13,7 +13,7 @@
         public string? studio_names { get; set; }
         public string? titles_movies { get; set; }
         public string? typographic_phrases { get; set; }
-        public int year { get; set; }
+        public string? year { get; set; }
 
     }
 }
