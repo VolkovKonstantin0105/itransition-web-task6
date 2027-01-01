@@ -1,0 +1,26 @@
+{
+  "schema": {
+    "type": "object",
+    "required": [ "data" ],
+    "properties": {
+      "data": {
+        "type": "object",
+        "required": [ "min", "max" ],
+        "properties": {
+          "min": {
+            "type": "integer",
+            "minimum": 1888
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1888
+          }
+        }
+      }
+    }
+  },
+  "data": {
+    "min": 1990,
+    "max": 2026
+  }
+}
