@@ -1,5 +1,4 @@
 ﻿using SixthTaskItransition.Service;
-
 namespace SixthTaskItransition.Models
 {
     public class ApplicationLogic
@@ -13,20 +12,19 @@ namespace SixthTaskItransition.Models
             _generateJSP = new GenerateJsonParam(_seed);
         }
 
-        public async Task<List<Movie>> MainLogic(
-        int count = 20,
-        double averageLikes = 5,
-        double averageReviews = 3,
-        int startIndex = 1)
+        public async Task<List<Movie>> MainLogic(int count, double averageLikes, double averageReviews, int startIndex)
         {
+            count = 20;
+            averageLikes = 5;
+            averageReviews = 3;
+            startIndex = 1;
             await _generateJSP.InitializeAsync();
 
             List<Movie> movies = [];
 
             for (int i = startIndex; i < startIndex + count; i++)
                 movies.Add(_generateJSP.GenerateMovie(i,averageLikes,averageReviews));
-            
-
+           
             return movies;
         }
     }

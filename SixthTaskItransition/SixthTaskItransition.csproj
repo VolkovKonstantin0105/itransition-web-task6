@@ -24,10 +24,4 @@
     </Content>
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="ML\" />
-    <Folder Include="Configuration\" />
-    <Folder Include="source\" />
-  </ItemGroup>
-
 </Project>

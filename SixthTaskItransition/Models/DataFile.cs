@@ -1,5 +1,4 @@
 ﻿using System.Text.Json;
-
 public class DataFile<T>
 {
     public JsonElement Schema { get; set; }

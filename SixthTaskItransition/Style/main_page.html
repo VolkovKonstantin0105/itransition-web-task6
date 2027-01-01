@@ -9,53 +9,100 @@
     <link href="/Style/css/main.css" rel="stylesheet">
     <script type="module" src="/Style/js/main.js"></script>
 </head>
-<body>
-    <header class="toolbar">
-        <div class="toolbar-content">
-            <h4 class="mb-0"><i class="fa-solid fa-film"></i> Movie Store</h4>
-            <div class="toolbar-controls">
-                <input type="number" id="seedInput" class="form-control" placeholder="Seed" min="0" max="281474976710655" style="width:170px">
-                <input type="number" id="likesInput" class="form-control" placeholder="Likes (0-10)" min="0" max="10" step="0.1" value="5" style="width:130px">
-                <input type="number" id="reviewsInput" class="form-control" placeholder="Reviews (0-10)" min="0" max="10" step="0.1" value="3" style="width:140px">
-                <button class="btn btn-outline-success" id="applySeed">Apply seed</button>
-                <button class="btn btn-outline-success" id="generateSeed"><i class="fa-solid fa-shuffle"></i> Random seed</button>
-                <button class="btn btn-dark" id="galleryButton"><i class="fa-solid fa-images"></i> Gallery</button>
-                <button class="btn btn-outline-dark" id="tableButton"><i class="fa-solid fa-table"></i> Table</button>
-                <button class="btn btn-outline-primary" id="languageButton">Русский</button>
+<body class="bg-light">
+
+    <header class="bg-white border-bottom sticky-top p-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <h4 class="mb-0">
+                <i class="fa-solid fa-film"></i> Movie Store
+            </h4>
+
+            <div class="d-flex flex-wrap align-items-end gap-2">
+                <div>
+                    <label for="seedInput" class="form-label mb-1">Seed</label>
+                    <input type="number" id="seedInput" class="form-control" placeholder="Seed" min="0" max="281474976710655" style="width:170px">
+                </div>
+
+                <div>
+                    <label for="likesInput" class="form-label mb-1">Average likes</label>
+                    <input type="number" id="likesInput" class="form-control" min="0" max="10" step="0.1" value="5" style="width:130px">
+                </div>
+
+                <div>
+                    <label for="reviewsInput" class="form-label mb-1">Average reviews</label>
+                    <input type="number" id="reviewsInput" class="form-control" min="0" max="10" step="0.1" value="3" style="width:140px">
+                </div>
+
+                <button class="btn btn-outline-success" id="applySeed">
+                    Apply seed
+                </button>
+
+                <button class="btn btn-outline-success" id="generateSeed">
+                    <i class="fa-solid fa-shuffle"></i> Random seed
+                </button>
+
+                <button class="btn btn-dark" id="galleryButton">
+                    <i class="fa-solid fa-images"></i> Gallery
+                </button>
+
+                <button class="btn btn-outline-dark" id="tableButton">
+                    <i class="fa-solid fa-table"></i> Table
+                </button>
+
+                <button class="btn btn-outline-primary" id="languageButton">
+                    Русский
+                </button>
             </div>
         </div>
     </header>
 
     <main id="gallery" class="gallery">
-        <div class="gallery-loader" id="galleryLoader">Loading movies...</div>
-        <div id="galleryMovies"></div>
-        <div class="gallery-loader" id="gallerySentinel">Loading more movies...</div>
+        <div class="gallery-loader text-center p-4" id="galleryLoader">
+            Loading movies...
+        </div>
+
+        <div id="galleryMovies" class="container-fluid"></div>
+
+        <div class="gallery-loader text-center p-4" id="gallerySentinel">
+            Loading more movies...
+        </div>
     </main>
 
-    <section id="tableView" class="table-container">
-        <div class="table-card">
-            <h3 id="tableHeading">Movies</h3>
-            <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th id="titleHeading">Title</th>
-                            <th id="actorsHeading">Actors</th>
-                            <th id="yearHeading">Year</th>
-                            <th id="genreHeading">Genre</th>
-                            <th id="detailsHeading">Details</th>
-                        </tr>
-                    </thead>
-                    <tbody id="moviesTableBody"></tbody>
-                </table>
-            </div>
-            <div class="d-flex justify-content-between align-items-center">
-                <button class="btn btn-outline-primary" id="previousPage">Previous</button>
-                <span id="pageLabel">Page 1</span>
-                <button class="btn btn-outline-primary" id="nextPage">Next</button>
+    <section id="tableView" class="container-fluid py-3" style="display:none">
+        <div class="card">
+            <div class="card-body">
+                <h3 id="tableHeading" class="mb-3">Movies</h3>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th id="titleHeading">Title</th>
+                                <th id="actorsHeading">Actors</th>
+                                <th id="yearHeading">Year</th>
+                                <th id="genreHeading">Genre</th>
+                                <th id="detailsHeading">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="moviesTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <button class="btn btn-outline-primary" id="previousPage">
+                        Previous
+                    </button>
+
+                    <span id="pageLabel">Page 1</span>
+
+                    <button class="btn btn-outline-primary" id="nextPage">
+                        Next
+                    </button>
+                </div>
             </div>
         </div>
     </section>
+
 </body>
 </html>

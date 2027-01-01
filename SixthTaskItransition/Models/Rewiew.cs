@@ -1,5 +1,4 @@
-﻿
-namespace SixthTaskItransition.Models
+﻿namespace SixthTaskItransition.Models
 {
     public class Review
     {

@@ -1,7 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc.ViewEngines;
-
-namespace SixthTaskItransition.Models
+﻿namespace SixthTaskItransition.Models
 {
     public class Movie
     {
@@ -19,11 +16,7 @@ namespace SixthTaskItransition.Models
         public string? year { get; set; }
         public int likes { get; set; }
         public double rating { get; set; }
-
-        
         public List<Review> reviews { get; set; } = [];
-
-        // Путь к трейлеру
         public string? trailer_path { get; set; }
     }
 }

@@ -1,6 +1,5 @@
 ﻿using SixthTaskItransition.Models;
 using System.Text.Json;
-
 namespace SixthTaskItransition.Service
 {
     public class GenerateJsonParam
@@ -17,15 +16,14 @@ namespace SixthTaskItransition.Service
         private string[] _studios = [];
         private string[] _typographicPhrases = [];
         private string[] _years = [];
-        private TitleMovies _titles = new();
-
+        private TitleMovies _titles;
         public GenerateJsonParam(long seed)
         {
+            _titles = new();
             _seed = seed;
             _dataPath = Path.Combine(Directory.GetCurrentDirectory(), "Data");
         }
-
-        public async Task InitializeAsync()
+        private async Task LoadArrays()
         {
             _femaleNames = await LoadArrayAsync("actors_female_names.json");
             _maleNames = await LoadArrayAsync("actors_male_names.json");
@@ -37,48 +35,32 @@ namespace SixthTaskItransition.Service
             _studios = await LoadArrayAsync("studios_names.json");
             _typographicPhrases = await LoadArrayAsync("typographic_phrases.json");
             _years = await LoadArrayAsync("years.json");
+        }
+
+        public async Task InitializeAsync()
+        {
+            await LoadArrays();
             string titlesPath = Path.Combine(_dataPath, "titles_movie.json");
-
-            if (!File.Exists(titlesPath))
-            {
-                throw new FileNotFoundException($"Файл не найден: {titlesPath}");
-            }
-
             string json = await File.ReadAllTextAsync(titlesPath);
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var file = JsonSerializer.Deserialize<DataFile<TitleMovies>>(json, options);
-            _titles = file?.Data ?? throw new InvalidOperationException("В titles_movie.json отсутствует свойство data.");
-
-            if (_titles.Adjectives == null || _titles.Adjectives.Length == 0 || _titles.Nouns == null || _titles.Nouns.Length == 0 || _titles.Suffixes == null || _titles.Suffixes.Length == 0)
+            var options = new JsonSerializerOptions
             {
-                throw new InvalidOperationException("В titles_movie.json отсутствуют необходимые массивы.");
-            }
+                PropertyNameCaseInsensitive = true 
+            };
+            var file = JsonSerializer.Deserialize<DataFile<TitleMovies>>(json, options);
+            _titles = file.Data;
         }
 
         private async Task<string[]> LoadArrayAsync(string fileName)
         {
             string path = Path.Combine(_dataPath, fileName);
-
-            if (!File.Exists(path))
-            {
-                throw new FileNotFoundException($"Файл не найден: {path}");
-            }
-
             string json = await File.ReadAllTextAsync(path);
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var file = JsonSerializer.Deserialize<DataFile<string[]>>(json, options);
-            return file?.Data ?? throw new InvalidOperationException($"В файле {fileName} отсутствует массив data.");
+            return file.Data;
         }
 
-        private static string GetRandomValue(string[] values, Random random)
-        {
-            if (values.Length == 0)
-            {
-                throw new InvalidOperationException("Массив данных пуст.");
-            }
-
-            return values[random.Next(values.Length)];
-        }
+        private static string GetRandomValue(string[] values, Random random) => values[random.Next(values.Length)];
+        
 
         private ulong CreateSeed(int movieIndex, ulong stream)
         {
@@ -96,10 +78,7 @@ namespace SixthTaskItransition.Service
             double fractionalPart = average - wholePart;
 
             if (random.NextDouble() < fractionalPart)
-            {
                 wholePart++;
-            }
-
             return wholePart;
         }
 
@@ -111,20 +90,33 @@ namespace SixthTaskItransition.Service
             string genre = GetRandomValue(_genres, movieRandom);
             string city = GetRandomValue(_cities, movieRandom);
             string year = GetRandomValue(_years, movieRandom);
-            string[] actors =
-            [
-                GetRandomValue(_femaleNames, movieRandom),
-                GetRandomValue(_maleNames, movieRandom),
-                GetRandomValue(movieRandom.Next(2) == 0 ? _femaleNames : _maleNames, movieRandom)
-            ];
-            string actor = actors[0];
-            string description = GetRandomValue(_descriptions, movieRandom)
-                .Replace("{actor}", actor)
-                .Replace("{genre}", genre)
-                .Replace("{city}", city)
-                .Replace("{year}", year);
-            string title = $"{GetRandomValue(_titles.Adjectives ?? [], movieRandom)} {GetRandomValue(_titles.Nouns ?? [], movieRandom)}";
+            string randomName;
 
+            if (movieRandom.Next(2) == 0)
+            {
+                randomName = GetRandomValue(_femaleNames, movieRandom);
+            }
+            else
+            {
+                randomName = GetRandomValue(_maleNames, movieRandom);
+            }
+
+            string[] actors =[ GetRandomValue(_femaleNames, movieRandom), GetRandomValue(_maleNames, movieRandom),randomName];
+
+            string actor = actors[0];
+
+            string description = GetRandomValue(_descriptions, movieRandom).Replace("{actor}", actor).Replace("{genre}", genre)
+                .Replace("{city}", city).Replace("{year}", year);
+
+            string adjective = GetRandomValue(_titles.Adjectives, movieRandom);
+            string noun = GetRandomValue(_titles.Nouns, movieRandom);
+            string title = adjective + " " + noun;
+
+            if (movieRandom.Next(2) == 0)
+            {
+                string suffix = GetRandomValue(_titles.Suffixes, movieRandom);
+                title = title + " " + suffix;
+            }
             if (movieRandom.Next(2) == 0)
             {
                 title += " " + GetRandomValue(_titles.Suffixes ?? [], movieRandom);
@@ -136,10 +128,8 @@ namespace SixthTaskItransition.Service
 
             for (int i = 0; i < reviewsCount; i++)
             {
-                string reviewText = GetRandomValue(_reviewTexts, reviewsRandom)
-                    .Replace("{actor}", actor)
-                    .Replace("{genre}", genre)
-                    .Replace("{year}", year);
+                string reviewText = GetRandomValue(_reviewTexts, reviewsRandom).Replace("{actor}", actor)
+                    .Replace("{genre}", genre).Replace("{year}", year);
                 double reviewRating = Math.Round(reviewsRandom.NextDouble() * 10, 1);
                 reviews.Add(new Review
                 {
@@ -188,15 +178,7 @@ namespace SixthTaskItransition.Service
                 return value ^ (value >> 31);
             }
 
-            public override int Next(int maxValue)
-            {
-                if (maxValue <= 0)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(maxValue));
-                }
-
-                return (int)(NextUInt64() % (uint)maxValue);
-            }
+            public override int Next(int maxValue) => (int)(NextUInt64() % (uint)maxValue);
 
             protected override double Sample()
             {
