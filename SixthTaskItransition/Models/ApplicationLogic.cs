@@ -24,15 +24,8 @@ namespace SixthTaskItransition.Models
             List<Movie> movies = [];
 
             for (int i = startIndex; i < startIndex + count; i++)
-            {
-                movies.Add(
-                    _generateJSP.GenerateMovie(
-                        i,
-                        averageLikes,
-                        averageReviews
-                    )
-                );
-            }
+                movies.Add(_generateJSP.GenerateMovie(i,averageLikes,averageReviews));
+            
 
             return movies;
         }
