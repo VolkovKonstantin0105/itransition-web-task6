@@ -14,22 +14,24 @@
     <header class="bg-white border-bottom sticky-top p-3">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <h4 class="mb-0">
-                <i class="fa-solid fa-film"></i> Movie Store
+                <i class="fa-solid fa-film"></i> 
+                Movie Store
             </h4>
 
             <div class="d-flex flex-wrap align-items-end gap-2">
+
                 <div>
-                    <label for="seedInput" class="form-label mb-1">Seed</label>
+                    <label for="seedInput" id="seedLabel" class="form-label mb-1">Seed</label>
                     <input type="number" id="seedInput" class="form-control" placeholder="Seed" min="0" max="281474976710655" style="width:170px">
                 </div>
 
                 <div>
-                    <label for="likesInput" class="form-label mb-1">Average likes</label>
+                    <label for="likesInput" id="likesLabel" class="form-label mb-1">Average likes</label>
                     <input type="number" id="likesInput" class="form-control" min="0" max="10" step="0.1" value="5" style="width:130px">
                 </div>
 
                 <div>
-                    <label for="reviewsInput" class="form-label mb-1">Average reviews</label>
+                    <label for="reviewsInput" id="reviewsLabel" class="form-label mb-1">Average reviews</label>
                     <input type="number" id="reviewsInput" class="form-control" min="0" max="10" step="0.1" value="3" style="width:140px">
                 </div>
 
@@ -38,15 +40,18 @@
                 </button>
 
                 <button class="btn btn-outline-success" id="generateSeed">
-                    <i class="fa-solid fa-shuffle"></i> Random seed
+                    <i class="fa-solid fa-shuffle"></i>
+                    Random seed
                 </button>
 
                 <button class="btn btn-dark" id="galleryButton">
-                    <i class="fa-solid fa-images"></i> Gallery
+                    <i class="fa-solid fa-images"></i> 
+                    Gallery
                 </button>
 
                 <button class="btn btn-outline-dark" id="tableButton">
-                    <i class="fa-solid fa-table"></i> Table
+                    <i class="fa-solid fa-table"></i> 
+                    Table
                 </button>
 
                 <button class="btn btn-outline-primary" id="languageButton">
@@ -58,13 +63,13 @@
 
     <main id="gallery" class="gallery">
         <div class="gallery-loader text-center p-4" id="galleryLoader">
-            Loading movies...
+            Loading movies
         </div>
 
         <div id="galleryMovies" class="container-fluid"></div>
 
         <div class="gallery-loader text-center p-4" id="gallerySentinel">
-            Loading more movies...
+            Loading more movies
         </div>
     </main>
 

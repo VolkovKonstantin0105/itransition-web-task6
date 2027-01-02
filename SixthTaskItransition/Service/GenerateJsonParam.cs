@@ -1,11 +1,13 @@
 ﻿using SixthTaskItransition.Models;
 using System.Text.Json;
+
 namespace SixthTaskItransition.Service
 {
     public class GenerateJsonParam
     {
         private readonly long _seed;
         private readonly string _dataPath;
+        private readonly string _language;
         private string[] _femaleNames = [];
         private string[] _maleNames = [];
         private string[] _cities = [];
@@ -17,35 +19,41 @@ namespace SixthTaskItransition.Service
         private string[] _typographicPhrases = [];
         private string[] _years = [];
         private TitleMovies _titles;
-        public GenerateJsonParam(long seed)
+
+        public GenerateJsonParam(long seed, string language)
         {
             _titles = new();
             _seed = seed;
+            _language = language == "ru" ? "_ru" : "";
             _dataPath = Path.Combine(Directory.GetCurrentDirectory(), "Data");
         }
+
         private async Task LoadArrays()
         {
-            _femaleNames = await LoadArrayAsync("actors_female_names.json");
-            _maleNames = await LoadArrayAsync("actors_male_names.json");
-            _cities = await LoadArrayAsync("cities_production.json");
-            _descriptions = await LoadArrayAsync("descriptions.json");
-            _genres = await LoadArrayAsync("genres_movie.json");
-            _reviewTexts = await LoadArrayAsync("review_texts.json");
-            _reviewersNames = await LoadArrayAsync("reviewers_names.json");
-            _studios = await LoadArrayAsync("studios_names.json");
-            _typographicPhrases = await LoadArrayAsync("typographic_phrases.json");
-            _years = await LoadArrayAsync("years.json");
+            _femaleNames = await LoadArrayAsync($"actors_female_names{_language}.json");
+            _maleNames = await LoadArrayAsync($"actors_male_names{_language}.json");
+            _cities = await LoadArrayAsync($"cities_production{_language}.json");
+            _descriptions = await LoadArrayAsync($"descriptions{_language}.json");
+            _genres = await LoadArrayAsync($"genres_movie{_language}.json");
+            _reviewTexts = await LoadArrayAsync($"review_texts{_language}.json");
+            _reviewersNames = await LoadArrayAsync($"reviewers_names{_language}.json");
+            _studios = await LoadArrayAsync($"studios_names{_language}.json");
+            _typographicPhrases = await LoadArrayAsync($"typographic_phrases{_language}.json");
+            _years = await LoadArrayAsync($"years{_language}.json");
         }
 
         public async Task InitializeAsync()
         {
             await LoadArrays();
-            string titlesPath = Path.Combine(_dataPath, "titles_movie.json");
+
+            string titlesPath = Path.Combine(_dataPath, $"titles_movie{_language}.json");
             string json = await File.ReadAllTextAsync(titlesPath);
+
             var options = new JsonSerializerOptions
             {
-                PropertyNameCaseInsensitive = true 
+                PropertyNameCaseInsensitive = true
             };
+
             var file = JsonSerializer.Deserialize<DataFile<TitleMovies>>(json, options);
             _titles = file.Data;
         }
@@ -54,13 +62,17 @@ namespace SixthTaskItransition.Service
         {
             string path = Path.Combine(_dataPath, fileName);
             string json = await File.ReadAllTextAsync(path);
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
             var file = JsonSerializer.Deserialize<DataFile<string[]>>(json, options);
             return file.Data;
         }
 
         private static string GetRandomValue(string[] values, Random random) => values[random.Next(values.Length)];
-        
 
         private ulong CreateSeed(int movieIndex, ulong stream)
         {
@@ -79,6 +91,7 @@ namespace SixthTaskItransition.Service
 
             if (random.NextDouble() < fractionalPart)
                 wholePart++;
+
             return wholePart;
         }
 
@@ -87,21 +100,18 @@ namespace SixthTaskItransition.Service
             var movieRandom = new SeededRandom(CreateSeed(movieIndex, 1));
             var likesRandom = new SeededRandom(CreateSeed(movieIndex, 2));
             var reviewsRandom = new SeededRandom(CreateSeed(movieIndex, 3));
+
             string genre = GetRandomValue(_genres, movieRandom);
             string city = GetRandomValue(_cities, movieRandom);
             string year = GetRandomValue(_years, movieRandom);
             string randomName;
 
             if (movieRandom.Next(2) == 0)
-            {
                 randomName = GetRandomValue(_femaleNames, movieRandom);
-            }
             else
-            {
                 randomName = GetRandomValue(_maleNames, movieRandom);
-            }
 
-            string[] actors =[ GetRandomValue(_femaleNames, movieRandom), GetRandomValue(_maleNames, movieRandom),randomName];
+            string[] actors = [GetRandomValue(_femaleNames, movieRandom), GetRandomValue(_maleNames, movieRandom), randomName];
 
             string actor = actors[0];
 
@@ -117,10 +127,9 @@ namespace SixthTaskItransition.Service
                 string suffix = GetRandomValue(_titles.Suffixes, movieRandom);
                 title = title + " " + suffix;
             }
+
             if (movieRandom.Next(2) == 0)
-            {
                 title += " " + GetRandomValue(_titles.Suffixes ?? [], movieRandom);
-            }
 
             int likes = GenerateAverageCount(averageLikes, likesRandom);
             int reviewsCount = GenerateAverageCount(averageReviews, reviewsRandom);
@@ -130,7 +139,9 @@ namespace SixthTaskItransition.Service
             {
                 string reviewText = GetRandomValue(_reviewTexts, reviewsRandom).Replace("{actor}", actor)
                     .Replace("{genre}", genre).Replace("{year}", year);
+
                 double reviewRating = Math.Round(reviewsRandom.NextDouble() * 10, 1);
+
                 reviews.Add(new Review
                 {
                     reviewer_name = GetRandomValue(_reviewersNames, reviewsRandom),
@@ -168,7 +179,6 @@ namespace SixthTaskItransition.Service
             {
                 _state = seed;
             }
-
             private ulong NextUInt64()
             {
                 _state += 0x9E3779B97F4A7C15UL;
@@ -180,10 +190,7 @@ namespace SixthTaskItransition.Service
 
             public override int Next(int maxValue) => (int)(NextUInt64() % (uint)maxValue);
 
-            protected override double Sample()
-            {
-                return (NextUInt64() >> 11) * (1.0 / 9007199254740992.0);
-            }
+            protected override double Sample() => (NextUInt64() >> 11) * (1.0 / 9007199254740992.0);
         }
     }
 }

@@ -25,6 +25,7 @@ export function updateUrl() {
 
     url.searchParams.set('likes', String(state.currentLikes));
     url.searchParams.set('reviews', String(state.currentReviews));
+    url.searchParams.set('lang', state.currentLanguage);
 
     history.pushState({}, '', url);
 }
@@ -41,7 +42,8 @@ export async function fetchMovies(skip, count, controller) {
         count: String(count),
         skip: String(skip),
         likes: String(state.currentLikes),
-        reviews: String(state.currentReviews)
+        reviews: String(state.currentReviews),
+        lang: state.currentLanguage
     });
 
     if (state.currentSeed !== null) {

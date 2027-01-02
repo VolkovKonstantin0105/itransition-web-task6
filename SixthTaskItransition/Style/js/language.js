@@ -5,8 +5,8 @@ const TEXT = {
     en: {
         language: 'Русский',
         seed: 'Seed',
-        likesInput: 'Likes (0-10)',
-        reviewsInput: 'Reviews (0-10)',
+        likesInput: 'Average likes',
+        reviewsInput: 'Average reviews',
         applySeed: 'Apply seed',
         randomSeed: 'Random seed',
         gallery: 'Gallery',
@@ -44,8 +44,8 @@ const TEXT = {
     ru: {
         language: 'English',
         seed: 'Сид',
-        likesInput: 'Лайки (0-10)',
-        reviewsInput: 'Отзывы (0-10)',
+        likesInput: 'Среднее количество лайков',
+        reviewsInput: 'Среднее количество отзывов',
         applySeed: 'Применить сид',
         randomSeed: 'Случайный сид',
         gallery: 'Галерея',
@@ -100,13 +100,18 @@ export function getEffectName(name, index) {
         : name;
 }
 
-export function translatePage(renderGallery, renderTable) {
+export function translatePage() {
     document.documentElement.lang = state.currentLanguage;
 
     $('languageButton').textContent = t('language');
     $('seedInput').placeholder = t('seed');
     $('likesInput').placeholder = t('likesInput');
     $('reviewsInput').placeholder = t('reviewsInput');
+
+    if ($('seedLabel')) $('seedLabel').textContent = t('seed');
+    if ($('likesLabel')) $('likesLabel').textContent = t('likesInput');
+    if ($('reviewsLabel')) $('reviewsLabel').textContent = t('reviewsInput');
+
     $('applySeed').textContent = t('applySeed');
     $('generateSeed').innerHTML = `<i class="fa-solid fa-shuffle"></i> ${t('randomSeed')}`;
     $('galleryButton').innerHTML = `<i class="fa-solid fa-images"></i> ${t('gallery')}`;
@@ -121,24 +126,12 @@ export function translatePage(renderGallery, renderTable) {
     $('nextPage').textContent = t('next');
     $('pageLabel').textContent = `${t('page')} ${state.currentPage}`;
 
-    if ($('galleryLoader').style.display !== 'none') {
-        $('galleryLoader').textContent = state.galleryMovies.length
-            ? t('end')
-            : t('loading');
-    }
-
-    if ($('gallerySentinel').style.display !== 'none') {
-        $('gallerySentinel').textContent = t('loadingMore');
-    }
-
-    renderGallery();
-
-    if ($('tableView').style.display !== 'none' && state.tableMovies.length) {
-        renderTable(state.tableMovies);
-    }
+    $('galleryLoader').textContent = t('loading');
+    $('gallerySentinel').textContent = t('loadingMore');
 }
 
-export function toggleLanguage(renderGallery, renderTable) {
+export function toggleLanguage(reloadMovies) {
     state.currentLanguage = state.currentLanguage === 'en' ? 'ru' : 'en';
-    translatePage(renderGallery, renderTable);
+    translatePage();
+    reloadMovies();
 }

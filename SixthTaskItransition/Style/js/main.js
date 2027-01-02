@@ -2,7 +2,7 @@
 
 import { state, MAX_SEED, $ } from './state.js';
 import { getSeedFromUrl, updateUrl, validateAverage } from './api.js';
-import { t, toggleLanguage } from './language.js';
+import { t, toggleLanguage, translatePage } from './language.js';
 import { initGallery, showGallery, resetGallery, renderGalleryMoviesFromCache, showMovieInGallery } from './gallery.js';
 import { initTable, showTable, resetTable, renderTable } from './table.js';
 
@@ -77,6 +77,8 @@ function handlePopState() {
 
     const params = new URLSearchParams(location.search);
 
+    state.currentLanguage = params.get('lang') === 'ru' ? 'ru' : 'en';
+
     state.currentLikes = params.has('likes') && validateAverage(params.get('likes'))
         ? Number(params.get('likes'))
         : 5;
@@ -89,6 +91,7 @@ function handlePopState() {
     $('likesInput').value = state.currentLikes;
     $('reviewsInput').value = state.currentReviews;
 
+    translatePage();
     resetCurrentView();
 }
 
@@ -111,6 +114,8 @@ function initializeParameters() {
 
     $('likesInput').value = state.currentLikes;
     $('reviewsInput').value = state.currentReviews;
+
+    translatePage();
 }
 
 function initializeEvents() {
@@ -120,7 +125,10 @@ function initializeEvents() {
     $('generateSeed').addEventListener('click', generateSeed);
 
     $('languageButton').addEventListener('click', () => {
-        toggleLanguage(renderGalleryMoviesFromCache, renderTable);
+        toggleLanguage(() => {
+            updateUrl();
+            resetCurrentView();
+        });
     });
 
     $('likesInput').addEventListener('input', scheduleParameterUpdate);
